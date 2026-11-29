@@ -11,6 +11,7 @@
 
 import { createHash as makeHash } from 'node:crypto';
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -74,12 +75,33 @@ function main(): void {
     }
   }
 
-  if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
+  // Empty the output directory without removing it: the grader mounts it
+  // as a volume the run may not delete, so clear its entries one by one.
+  // Copies keep the repository's read-only modes, so anything already in
+  // the output from an earlier run must be made writable before removal.
+  const makeWritable = (root: string): void => {
+    chmodSync(root, 0o755);
+    for (const entry of readdirSorted(root)) {
+      const full = join(root, entry);
+      if (statSync(full).isDirectory()) makeWritable(full);
+      else chmodSync(full, 0o644);
+    }
+  };
+  if (existsSync(outDir)) {
+    for (const entry of readdirSync(outDir)) {
+      const full = join(outDir, entry);
+      if (statSync(full).isDirectory()) makeWritable(full);
+      rmSync(full, { recursive: true, force: true });
+    }
+  }
   mkdirSync(outDir, { recursive: true });
 
   // Copy in a fixed order so two runs cannot differ by directory order.
+  // Make the copies writable so a later run can replace them.
   cpSync(gameDir, join(outDir, 'game'), { recursive: true });
   cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
+  makeWritable(join(outDir, 'game'));
+  makeWritable(join(outDir, 'screenshots'));
 
   const dossierFirst = buildDossier(outDir, DOSSIER_LIMITS);
   const dossierAgain = buildDossier(outDir, DOSSIER_LIMITS);
