@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimba Rumble — Duel Dua Petarung Rimba</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #17101f;
+    color: #f5e9c8;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+  }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  #stage {
+    width: min(1280px, 96vw);
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+    border: 2px solid #3a2a4d;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #241a3d;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #help {
+    width: min(1280px, 96vw);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+    opacity: 0.85;
+  }
+  #help b { color: #ffd23e; }
+  #mute-state { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="1280" height="720"></canvas></div>
+<div id="help">
+  <span><b>P1</b> A/D gerak · W lompat · S blok · F pukul · G tendang · H bola api</span>
+  <span><b>P2</b> ←/→ gerak · ↑ lompat · ↓ blok · , pukul · . tendang · / bola api</span>
+  <span>Enter mulai · P jeda · <span id="mute-state">Suara: hidup (M)</span></span>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
